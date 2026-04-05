@@ -1,0 +1,213 @@
+\section{Pre-laboratorio}
+
+Es posible modelar al sistema bajo el siguiente diagrama en bloques:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width = \textwidth]{Imagenes/2_Pre-laboratorio/diagrama_en_bloques.png}
+  \caption{Diagrama en bloques del circuito a analizar.}
+  \label{fig: Diagrama en bloques del circuito}
+\end{figure}
+
+\noindent Dentro de este diagrama, nos es de interes analizar de manera genérica las siguientes funciones de transferencia:
+
+\begin{itemize}
+    \item Modulador (Vco) $\left[ \frac{\theta_{(s)}}{{V_{in}}_{(s)}}\right]$
+    \item Demodulador (PLL) $\left[ \frac{V_{out(s)}}{\theta_{(s)}}\right]$
+    \item Filtro pasabajos ${F_1}_{(s)}$ y ${F_2}_{(s)}$
+    \item Filtro de salida ${F_o}_{(s)}$
+\end{itemize}
+
+\subsection{Modulador}
+
+En primera instancia se dispone del modulador. Este bloque se encarga de \emph{modular} la señal de entrada $V_{in}$ en una señal de fase $\theta$:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width = 0.7\textwidth]{Imagenes/2_Pre-laboratorio/modulador_incognita.pdf}
+  \caption{Modulador.}
+  \label{fig: modulador incognita}
+\end{figure}
+
+\noindent para lograr esto se hace uso de un \emph{Oscilador Controlado por tensión (VCO)}. Sin embargo, este sistema toma una señal de tensión y devuelve una señal de frecuencia:
+
+\begin{align*}
+    f = K_{VCO} \cdot V_{in}
+\end{align*}
+
+\noindent para poder obtener una señal de fase, es necesario integrar la señal de frecuencia:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width = 0.7\textwidth]{Imagenes/2_Pre-laboratorio/modulador_transf.pdf}
+  \caption{Modulador | Sistema equivalente.}
+  \label{fig: modulador equivalente}
+\end{figure}
+
+\noindent De esta manera, se obtiene la función de transferencia del modulador:
+
+\begin{equation}
+    \boxed{\frac{\theta_{(s)}}{{V_{in}}_{(s)}} = \frac{K_{VCO}}{s}}
+\end{equation}\
+
+\subsection{Demodulador (PLL)}
+En segundo lugar se ha de tratar al demodulador. Este bloque se encarga de tomar la señal que contiene la información en su fase ($\theta$) y devolver una señal de tensión ($V_{out}$) que contenga la misma información. Para ellos se hace uso de un \emph{Phase Locked Loop (PLL)} que dispone del siguiente diagrama en bloques:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width = 0.9\textwidth]{Imagenes/2_Pre-laboratorio/PLL.pdf}
+  \caption{Diagrama en bloques del PLL.}
+  \label{fig: PLL}
+\end{figure}
+
+\noindent donde es posible obtener la función de transferencia del PLL:
+
+\begin{equation}
+    \boxed{\frac{V_{out(s)}}{\theta_{(s)}} = \frac{s}{K_{VCO}} \cdot \frac{\frac{K_{VCO}}{s} \cdot K_d \cdot F_{(s)}}{1 + \frac{K_{VCO}}{s} \cdot K_d \cdot F_{(s)}}}
+\end{equation}
+
+\noindent donde $F_{(s)}$ depende de si se emplea una compensación tipo I o tipo II.
+
+\subsection{Filtro pasabajos}
+En la sección anterior se dispuso de la transferencia del PLL, la cual depende de un filtro pasabajos $F_{(s)}$. Existen dos tipos de compensación, cada una con su respectivo filtro:
+
+\begin{figure}[H]
+    \centering
+    
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Imagenes/2_Pre-laboratorio/tipoI.pdf}
+        \caption{Compensación tipo I.}
+        \label{fig:pll_tipoI}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.45\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{Imagenes/2_Pre-laboratorio/tipoII.pdf}
+        \caption{Compensación tipo II (compensador LAG).}
+        \label{fig:pll_tipoII}
+    \end{subfigure}
+    
+    \caption{Filtros pasabajos.}
+    \label{fig: pasabajos}
+\end{figure}
+
+
+\noindent Por un lado se dispone de la transferencia de la compensación tipo I:
+
+\begin{equation}
+    \boxed{{F_1}_{(s)} = \frac{\frac{1}{R_1 \cdot C}}{s + \frac{1}{R_1 \cdot C}}} 
+\end{equation}
+
+\noindent Por otro lado, la compensación tipo II dispone de la siguiente transferencia:
+
+\begin{equation}
+    \boxed{{F_2}_{(s)} = \frac{R_2}{R_1 + R_2} \cdot \frac{s+ \frac{1}{R_2 \cdot C}}{s + \frac{1}{(R_1 + R_2) \cdot C}}} 
+\end{equation}
+
+\noindent donde resulta relevante destacar la incorporación de un cero, siendo este clave a la hora de aumentar el factor de amortiguamiento del sistema ($ \zeta $).
+
+\subsection{Filtro de salida}
+
+En última instancia, se dispone de un filtro de salida $F_o$ que se encarga de eliminar las componentes de alta frecuencia presentes en la señal de salida del PLL:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width = 0.5\textwidth]{Imagenes/2_Pre-laboratorio/fiiltro_salida.pdf}
+  \caption{Filtro de salida.}
+  \label{fig: filtro salida}
+\end{figure}
+
+\noindent este filtro dispone de la siguiente función de transferencia:
+
+\begin{equation}
+    \boxed{{F_o}_{(s)} = \frac{\frac{1}{R_o \cdot C_o}}{s + \frac{1}{R_o \cdot C_o}}}
+\end{equation}
+
+En particular, el diseño dispuesto por la cátedra dispone de una frecuencia de corte de $f_c = 284kHz$.
+
+
+\subsection{Comparador de fase}
+En el sistema planteado se utiliza como comparador de fase a una compuerta XOR. Para entender la transferencia de este bloque debemos analizar la salida del sistema cuando se dispone de dos señales cuadradas de igual frecuencia, pero con un defasaje entre ellas:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width = 0.6\textwidth]{Imagenes/2_Pre-laboratorio/comparativa_temp.png}
+  \caption{Comparativa temporal de dos señales cuadradas con un defasaje entre ellas.}
+  \label{fig: relación de señales en el tiempo}
+\end{figure}
+
+\noindent a partir de esta comparativa se observa que el defasaje de las señales se ve reflejado en el valor medio de la señal de salida. Donde, en función del hecho que con un defasaje de $0$ o $\pi$ se obtiene un valor medio de $0$ o $V_{dd}$ respectivamente, es posible recuperar la siguiente función de transferencia para el comparador de fase:
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width = 0.6\textwidth]{Imagenes/2_Pre-laboratorio/XOR_transferencia.png}
+  \caption{Transferencia del comparador de fase.}
+  \label{fig: transferencia del comparador de fase}
+\end{figure}
+
+\noindent \underline{NOTA:} si bien es cierto que la relación mencionada se da entre el valor medio de la señal y el defasaje, no el valor instantáneo de la misma. El posicionamiento de un filtro pasa-bajos a la salida del comparador asegura que esta relación se sostenga.
+
+De este modo:
+
+\begin{equation}
+    \boxed{K_d = \frac{V_{dd}}{\pi}}
+\end{equation}
+
+\subsection{Función transferencia del sistema}
+Una vez que se disponen del diagrama en bloques del sistema, es posible recuperar la función de transferencia del sistema completo:
+
+\begin{align*}
+    T_{(s)} = \frac{V_o}{V_{in}}= \frac{K_{VCO}}{s} \cdot \frac{s}{K_{VCO}} \cdot \frac{\frac{K_{VCO}}{s} \cdot K_d \cdot F_{(s)}}{1 + \frac{K_{VCO}}{s} \cdot K_d \cdot F_{(s)}}
+\end{align*}
+
+\noindent remplazando por el compensador tipo I:
+
+\begin{align*}
+    T_{(s)} = \frac{\frac{K_{VCO}}{s} \cdot K_d \cdot \frac{\frac{1}{R_1 \cdot C}}{s + \frac{1}{R_1 \cdot C}}}{1 + \frac{K_{VCO}}{s} \cdot K_d \cdot \frac{\frac{1}{R_1 \cdot C}}{s + \frac{1}{R_1 \cdot C}}}
+\end{align*}
+
+\noindent reordenando convenientemente:
+
+\begin{equation}\label{eq: trasnferencia con tipo I}
+    \boxed{T_{(s)} = \frac{K_{VCO} \cdot K_d \cdot \frac{1}{R_1 \cdot C}}{s^2 + s \cdot\frac{1}{ R_1 \cdot C} + K_{VCO} \cdot K_d \cdot \frac{1}{R_1 \cdot C}}}
+\end{equation}
+
+\noindent En cambio, si se remplaza por el compensador tipo II:
+
+\begin{align*}
+    T_{(s)} =  \frac{\frac{K_{VCO}}{s} \cdot K_d \cdot \frac{R_2}{R_1 + R_2} \cdot \frac{s+ \frac{1}{R_2 \cdot C}}{s + \frac{1}{(R_1 + R_2) \cdot C}}}{1 + \frac{K_{VCO}}{s} \cdot K_d \cdot \frac{R_2}{R_1 + R_2} \cdot \frac{s+ \frac{1}{R_2 \cdot C}}{s + \frac{1}{(R_1 + R_2) \cdot C}}}
+\end{align*}
+
+\noindent reordenando convenientemente:
+
+
+\begin{equation}\label{eq: trasnferencia con tipo II}
+    \boxed{T_{(s)} = \frac{ K_{VCO} \cdot K_d \cdot \frac{R_2}{R_1 + R_2} \cdot(s+ \frac{1}{R_2 \cdot C})}{s^2 + s \cdot \left( \frac{1}{(R_1 +R_2) \cdot C}+K_{VCO} \cdot K_d \cdot \frac{R_2}{R_1 + R_2} \right) + K_{VCO} \cdot K_d \cdot \frac{1}{(R_1 + R_2) \cdot C}}}
+\end{equation}
+
+
+\subsection{Parámetros relevantes del sistema}
+
+A partir de las ecuaciones (\ref{eq: trasnferencia con tipo II}) y (\ref{eq: trasnferencia con tipo I}), es posible recuperar los parámetros relevantes del sistema. Comenzando por la compensación tipo I, es posible recuperar la frecuencia natural del sistema ($\omega_n$) y el factor de amortiguamiento ($\zeta$):
+
+\begin{equation}
+    \boxed{\omega_{n - I} = \sqrt{K_{VCO} \cdot K_d \cdot \frac{1}{R_1 \cdot C}}}
+\end{equation}
+
+\begin{equation}
+    \boxed{\zeta_{I} = \frac{\frac{1}{ R_1 \cdot C}}{2 \cdot \sqrt{K_{VCO} \cdot K_d \cdot \frac{1}{R_1 \cdot C}}}}
+\end{equation}
+
+Por otro lado, para la compensación tipo II:
+
+\begin{equation}
+    \boxed{\omega_{n - II} = \sqrt{K_{VCO} \cdot K_d \cdot \frac{1}{(R_1 + R_2) \cdot C}}}
+\end{equation}
+
+\begin{equation}
+    \boxed{\zeta_{II} = \frac{\frac{1}{(R_1 +R_2) \cdot C}+K_{VCO} \cdot K_d \cdot \frac{R_2}{R_1 + R_2}}{2 \cdot \sqrt{K_{VCO} \cdot K_d \cdot \frac{1}{(R_1 + R_2) \cdot C}}}}
+\end{equation}
+
+
+
